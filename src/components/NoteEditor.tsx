@@ -40,6 +40,10 @@ export default function NoteEditor({ note, canEdit, folders, onChange, onDelete 
   const [mode, setMode] = useState<Mode>('split')
   const ref = useRef<HTMLTextAreaElement>(null)
   const pending = useRef<[number, number] | null>(null)
+  // Own undo history: programmatic edits (toolbar, Tab) break the browser's native undo.
+  const past = useRef<string[]>([])
+  const future = useRef<string[]>([])
+  const lastTyped = useRef(0)
   const { setColorScheme } = useMantineColorScheme()
   const scheme = useComputedColorScheme('light')
   const { words, minutes } = stats(note.body)
@@ -56,11 +60,52 @@ export default function NoteEditor({ note, canEdit, folders, onChange, onDelete 
     }
   }, [note.body])
 
+  const remember = (value: string) => {
+    past.current.push(value)
+    if (past.current.length > 300) past.current.shift()
+    future.current = []
+  }
+
+  const restore = (to: string, from: string) => {
+    let p = 0
+    while (p < to.length && p < from.length && to[p] === from[p]) p++
+    let q = 0
+    while (q < to.length - p && q < from.length - p && to[to.length - 1 - q] === from[from.length - 1 - q]) q++
+    const caret = to.length - q
+    pending.current = [caret, caret]
+    lastTyped.current = 0
+    onChange({ body: to })
+  }
+
+  const undo = () => {
+    const prev = past.current.pop()
+    if (prev === undefined) return
+    future.current.push(note.body)
+    restore(prev, note.body)
+  }
+
+  const redo = () => {
+    const next = future.current.pop()
+    if (next === undefined) return
+    past.current.push(note.body)
+    restore(next, note.body)
+  }
+
+  const type = (value: string) => {
+    const now = Date.now()
+    if (past.current.length === 0 || now - lastTyped.current > 700) remember(note.body)
+    lastTyped.current = now
+    future.current = []
+    onChange({ body: value })
+  }
+
   const run = (fn: (v: string, s: number, e: number) => Edit) => {
     const el = ref.current
     const s = el ? el.selectionStart : note.body.length
     const e = el ? el.selectionEnd : note.body.length
     const r = fn(note.body, s, e)
+    remember(note.body)
+    lastTyped.current = 0
     pending.current = [r.start, r.end]
     onChange({ body: r.text })
   }
@@ -69,7 +114,10 @@ export default function NoteEditor({ note, canEdit, folders, onChange, onDelete 
 
   const onKeyDown = (ev: React.KeyboardEvent<HTMLTextAreaElement>) => {
     const mod = ev.metaKey || ev.ctrlKey
-    if (mod && ev.key.toLowerCase() === 'b') { ev.preventDefault(); format('bold') }
+    const k = ev.key.toLowerCase()
+    if (mod && k === 'z' && !ev.shiftKey) { ev.preventDefault(); undo() }
+    else if (mod && (k === 'y' || (k === 'z' && ev.shiftKey))) { ev.preventDefault(); redo() }
+    else if (mod && ev.key.toLowerCase() === 'b') { ev.preventDefault(); format('bold') }
     else if (mod && ev.key.toLowerCase() === 'i') { ev.preventDefault(); format('italic') }
     else if (ev.key === 'Tab') {
       ev.preventDefault()
@@ -172,7 +220,7 @@ export default function NoteEditor({ note, canEdit, folders, onChange, onDelete 
 
         {canEdit && (
           <Group justify="space-between" mt="sm" wrap="wrap" gap="xs" className="no-print">
-            <MarkdownToolbar disabled={mode === 'preview'} onFormat={format} onDiagram={diagram} />
+            <MarkdownToolbar disabled={mode === 'preview'} canUndo={past.current.length > 0} canRedo={future.current.length > 0} onUndo={undo} onRedo={redo} onFormat={format} onDiagram={diagram} />
             <SegmentedControl size="xs" value={mode} onChange={(v) => setMode(v as Mode)}
               data={[{ value: 'edit', label: 'Write' }, { value: 'split', label: 'Split' }, { value: 'preview', label: 'Preview' }]} />
           </Group>
@@ -186,7 +234,7 @@ export default function NoteEditor({ note, canEdit, folders, onChange, onDelete 
               ref={ref}
               className="md-input"
               value={note.body}
-              onChange={(e) => onChange({ body: e.target.value })}
+              onChange={(e) => type(e.target.value)}
               onKeyDown={onKeyDown}
               spellCheck
               placeholder={'Write in Markdown…\n\nUse the toolbar for formatting, or insert a Mermaid diagram.'}

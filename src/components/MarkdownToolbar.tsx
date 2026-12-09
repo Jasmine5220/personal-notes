@@ -1,6 +1,6 @@
 import { ActionIcon, Divider, Group, Menu, Tooltip } from '@mantine/core'
 import {
-  IconBold, IconChartDots3, IconCode, IconH1, IconH2, IconItalic, IconLink, IconList,
+  IconArrowBackUp, IconArrowForwardUp, IconBold, IconChartDots3, IconCode, IconH1, IconH2, IconItalic, IconLink, IconList,
   IconListCheck, IconListNumbers, IconQuote, IconSeparatorHorizontal, IconSourceCode,
   IconStrikethrough, IconTable,
 } from '@tabler/icons-react'
@@ -39,13 +39,24 @@ const BUTTONS: ([FormatKind, string, typeof IconBold] | 'sep')[] = [
 
 interface Props {
   disabled: boolean
+  canUndo: boolean
+  canRedo: boolean
+  onUndo: () => void
+  onRedo: () => void
   onFormat: (k: FormatKind) => void
   onDiagram: (code: string) => void
 }
 
-export default function MarkdownToolbar({ disabled, onFormat, onDiagram }: Props) {
+export default function MarkdownToolbar({ disabled, canUndo, canRedo, onUndo, onRedo, onFormat, onDiagram }: Props) {
   return (
     <Group gap={2} wrap="wrap">
+      <Tooltip label="Undo (Ctrl/⌘+Z)" openDelay={400}>
+        <ActionIcon variant="subtle" color="gray" disabled={disabled || !canUndo} aria-label="Undo" onClick={onUndo}><IconArrowBackUp size={18} /></ActionIcon>
+      </Tooltip>
+      <Tooltip label="Redo (Ctrl/⌘+Shift+Z)" openDelay={400}>
+        <ActionIcon variant="subtle" color="gray" disabled={disabled || !canRedo} aria-label="Redo" onClick={onRedo}><IconArrowForwardUp size={18} /></ActionIcon>
+      </Tooltip>
+      <Divider orientation="vertical" mx={4} />
       {BUTTONS.map((b, i) =>
         b === 'sep' ? (
           <Divider key={i} orientation="vertical" mx={4} />
