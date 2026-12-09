@@ -40,6 +40,7 @@ export default function NoteEditor({ note, canEdit, folders, onChange, onDelete 
   const [mode, setMode] = useState<Mode>('split')
   const ref = useRef<HTMLTextAreaElement>(null)
   const pending = useRef<[number, number] | null>(null)
+  const savedScroll = useRef<number | null>(null)
   // Own undo history: programmatic edits (toolbar, Tab) break the browser's native undo.
   const past = useRef<string[]>([])
   const future = useRef<string[]>([])
@@ -51,12 +52,20 @@ export default function NoteEditor({ note, canEdit, folders, onChange, onDelete 
   const showEdit = canEdit && mode !== 'preview'
   const showPreview = !canEdit || mode !== 'edit'
 
+  // Replacing the value of an unfocused textarea (toolbar click) jumps its scroll to the end,
+  // so we remember the scroll position before the edit and put it back afterwards.
   useLayoutEffect(() => {
-    if (pending.current && ref.current) {
+    const el = ref.current
+    if (!el) return
+    if (pending.current) {
       const [s, e] = pending.current
-      ref.current.focus()
-      ref.current.setSelectionRange(s, e)
+      el.focus({ preventScroll: true })
+      el.setSelectionRange(s, e)
       pending.current = null
+    }
+    if (savedScroll.current !== null) {
+      el.scrollTop = savedScroll.current
+      savedScroll.current = null
     }
   }, [note.body])
 
@@ -72,6 +81,7 @@ export default function NoteEditor({ note, canEdit, folders, onChange, onDelete 
     let q = 0
     while (q < to.length - p && q < from.length - p && to[to.length - 1 - q] === from[from.length - 1 - q]) q++
     const caret = to.length - q
+    savedScroll.current = ref.current?.scrollTop ?? null
     pending.current = [caret, caret]
     lastTyped.current = 0
     onChange({ body: to })
@@ -106,6 +116,7 @@ export default function NoteEditor({ note, canEdit, folders, onChange, onDelete 
     const r = fn(note.body, s, e)
     remember(note.body)
     lastTyped.current = 0
+    savedScroll.current = el ? el.scrollTop : null
     pending.current = [r.start, r.end]
     onChange({ body: r.text })
   }
