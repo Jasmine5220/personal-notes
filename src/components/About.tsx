@@ -29,8 +29,7 @@ export function IntroBanner({ repoUrl, onMore }: Props & { onMore: () => void })
     }
   }
   return (
-    <Paper withBorder radius="md" p="sm" m="md" className="no-print banner-in"
-      style={{ background: 'light-dark(var(--mantine-color-indigo-0), var(--mantine-color-dark-6))' }}>
+    <Paper withBorder radius="md" p="sm" m="md" className="no-print banner-in">
       <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm">
         <Group gap="sm" align="flex-start" wrap="nowrap">
           <ThemeIcon className="sparkle" variant="light" size={30} radius="xl" color="pink"><IconSparkles size={17} /></ThemeIcon>
