@@ -1,0 +1,21 @@
+[
+  {
+    "id": "welcome-note",
+    "title": "About these notes",
+    "body": "This is my **personal notes collection**, a small app I built for my own use. I write in Markdown (diagrams too), save straight to GitHub, and Vercel publishes it. You're looking at the public, **read-only** copy; only I can edit it.\n\n> Want one like it? **Clone the repo, add your own credentials, and deploy it as yours.** Tap the ⓘ icon at the top for the steps.\n\n## What you can do\n\n- [x] Write in **Markdown** with a live preview\n- [x] Add Mermaid diagrams, in any theme\n- [x] Pin, colour-code and organise notes into folders\n- [x] Search every note instantly\n\n> Tip: press **Ctrl/⌘+S** to save to GitHub, which triggers a fresh Vercel deploy.\n\n## A diagram\n\n```mermaid\nflowchart LR\n  A([Write note]) --> B[Save to GitHub] --> C{{Vercel deploys}} --> D([Everyone sees it])\n  classDef a fill:#ffd43b,stroke:#f08c00,color:#222\n  classDef b fill:#4dabf7,stroke:#1971c2,color:#fff\n  classDef c fill:#da77f2,stroke:#9c36b5,color:#fff\n  classDef d fill:#69db7c,stroke:#2f9e44,color:#222\n  class A a\n  class B b\n  class C c\n  class D d\n```\n\n## A table\n\n| Feature | Visitors | Owner |\n| --- | --- | --- |\n| Read notes | yes | yes |\n| Download .md | yes | yes |\n| Edit & save | no | yes |\n",
+    "folder": "",
+    "color": "violet",
+    "pinned": true,
+    "diagramTheme": "colourful",
+    "updatedAt": "2026-12-09T09:00:00.000Z"
+  },
+  {
+    "id": "plan-note",
+    "title": "Quarter plan",
+    "body": "## Q1 goals\n\n1. Ship the notes app\n2. Write weekly updates\n3. Learn Mermaid\n\n```mermaid\npie title Time split\n  \"Build\" : 50\n  \"Learn\" : 30\n  \"Rest\" : 20\n```\n",
+    "folder": "Work",
+    "color": "teal",
+    "diagramTheme": "colourful",
+    "updatedAt": "2026-12-08T09:00:00.000Z"
+  }
+]
