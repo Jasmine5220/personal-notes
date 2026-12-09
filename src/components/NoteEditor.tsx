@@ -11,7 +11,7 @@ import type { Note } from '../github'
 import Preview from '../Preview'
 import MarkdownToolbar from './MarkdownToolbar'
 import {
-  applyFormat, download, fmtDate, insertBlock, slug, stats, type Edit, type FormatKind,
+  applyFormat, download, fmtDate, indentLines, insertBlock, outdentLines, slug, stats, type Edit, type FormatKind,
 } from '../lib/markdown'
 
 export const COLORS = ['gray', 'red', 'orange', 'yellow', 'green', 'teal', 'blue', 'violet', 'pink']
@@ -121,7 +121,8 @@ export default function NoteEditor({ note, canEdit, folders, onChange, onDelete 
     else if (mod && ev.key.toLowerCase() === 'i') { ev.preventDefault(); format('italic') }
     else if (ev.key === 'Tab') {
       ev.preventDefault()
-      run((v, s, e) => ({ text: v.slice(0, s) + '  ' + v.slice(e), start: s + 2, end: s + 2 }))
+      if (ev.shiftKey) run(outdentLines)
+      else run((v, s, e) => (s === e ? { text: v.slice(0, s) + '  ' + v.slice(e), start: s + 2, end: s + 2 } : indentLines(v, s, e)))
     }
   }
 

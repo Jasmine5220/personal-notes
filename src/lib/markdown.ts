@@ -30,14 +30,26 @@ const prefixLines = (v: string, s: number, e: number, prefix: (i: number) => str
   return { text: v.slice(0, ls) + block + v.slice(le), start: ls, end: ls + block.length }
 }
 
+export const indentLines = (v: string, s: number, e: number): Edit => prefixLines(v, s, e, () => '  ')
+
+export const outdentLines = (v: string, s: number, e: number): Edit => {
+  const ls = s === 0 ? 0 : v.lastIndexOf('\n', s - 1) + 1
+  const idx = v.indexOf('\n', e)
+  const le = idx === -1 ? v.length : idx
+  const block = v.slice(ls, le).split('\n').map((l) => l.replace(/^ {1,2}/, '')).join('\n')
+  return { text: v.slice(0, ls) + block + v.slice(le), start: ls, end: ls + block.length }
+}
+
 /** Inserts a block on its own lines, whatever the cursor position. */
 export const insertBlock = (v: string, s: number, e: number, block: string): Edit => {
   const before = v.slice(0, s)
   const after = v.slice(e)
-  const pre = before && !before.endsWith('\n') ? '\n' : ''
-  const post = after && !after.startsWith('\n') ? '\n' : ''
-  const text = before + pre + block + post + after
-  const pos = before.length + pre.length + block.length
+  // Blocks need a blank line around them (a bare `---` under text is a heading, not a rule).
+  const pre = !before || before.endsWith('\n\n') ? '' : before.endsWith('\n') ? '\n' : '\n\n'
+  const body = block.replace(/\n+$/, '\n')
+  const post = !after || after.startsWith('\n') ? '' : '\n'
+  const text = before + pre + body + post + after
+  const pos = before.length + pre.length + body.length
   return { text, start: pos, end: pos }
 }
 
