@@ -124,12 +124,16 @@ body { margin: 0; }
 
 /* ---------- inline code ---------- */
 .prose :not(pre) > code {
-  padding: .12em .45em; border-radius: 6px; font-size: .86em; white-space: break-spaces;
+  padding: .12em .45em; border-radius: 6px; font-size: .86em; white-space: break-spaces; line-height: 1.9;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   color: light-dark(var(--mantine-color-indigo-8), var(--mantine-color-indigo-2));
   background: light-dark(var(--mantine-color-indigo-0), color-mix(in srgb, var(--mantine-color-indigo-5) 22%, transparent));
   border: 1px solid light-dark(var(--mantine-color-indigo-1), color-mix(in srgb, var(--mantine-color-indigo-5) 35%, transparent));
 }
+
+.prose h1 :not(pre) > code, .prose h2 :not(pre) > code, .prose h3 :not(pre) > code { font-size: .78em; padding: .05em .4em; line-height: 1.4; }
+.prose a :not(pre) > code { color: inherit; }
 
 /* ---------- code blocks ---------- */
 .codeblock { margin: 0 0 1.1em; border-radius: 12px; overflow: hidden; border: 1px solid var(--mantine-color-default-border); background: light-dark(#f6f8fa, #0d1117); transition: box-shadow .2s; }
